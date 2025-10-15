@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+    <book id="1">
+        <title>A Doll's House</title>
+        <author>Henrik Ibsen</author>
+        <price>68.00</price>
+    </book>
+    <book id="2">
+        <title>A Farewell to Arms</title>
+        <author>Hemingway</author>
+        <price>49.00</price>
+    </book>
+    <book id="3">
+        <title>A Midsummer Night's Dream</title>
+        <author>Shakespeare</author>
+        <price>28.00</price>
+    </book>
+    <book id="4">
+        <title>A Thousand and One Nights</title>
+        <author>anonymity</author>
+        <price>39.80</price>
+    </book>
+</catalog>

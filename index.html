@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Catalog</title>
+    <style>
+        body {
+            background-color: #fff0f5; /* Light pink background */
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        
+        h1, p {
+            text-align: center;
+        }
+        
+        .book {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: rgb(255, 175, 247);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .error {
+            color: red;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Book Catalog</h1>
+    <p>XML Data Display Experiment</p>
+    
+    <div id="loading" class="loading">Loading book data...</div>
+    <div id="error" class="error" style="display: none;"></div>
+    <div id="booksContainer"></div>
+
+    <script>
+        // Use fetch API to get XML data
+        async function loadBooks() {
+            try {
+                const response = await fetch('book.xml');
+                if (!response.ok) throw new Error(`HTTP Error! Status: ${response.status}`);
+                const xmlText = await response.text();
+                displayBooks(xmlText);
+            } catch (error) {
+                showError('Failed to load XML file: ' + error.message);
+            }
+        }
+
+        // Parse XML and display book information
+        function displayBooks(xmlText) {
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                const parseError = xmlDoc.getElementsByTagName('parsererror')[0];
+                if (parseError) throw new Error('XML parsing error: ' + parseError.textContent);
+                
+                const books = xmlDoc.getElementsByTagName('book');
+                const booksContainer = document.getElementById('booksContainer');
+                const loading = document.getElementById('loading');
+                
+                loading.style.display = 'none';
+                
+                if (books.length === 0) {
+                    booksContainer.innerHTML = '<div class="error">No book data found</div>';
+                    return;
+                }
+                
+                let html = '';
+                for (let i = 0; i < books.length; i++) {
+                    const book = books[i];
+                    const id = book.getAttribute('id');
+                    const title = book.getElementsByTagName('title')[0].textContent;
+                    const author = book.getElementsByTagName('author')[0].textContent;
+                    const price = book.getElementsByTagName('price')[0].textContent;
+                    
+                    html += `
+                        <div class="book">
+                            <h3>${title}</h3>
+                            <p><strong>Author:</strong> ${author}</p>
+                            <p><strong>Price:</strong> $${price}</p>
+                            <p><strong>Book ID:</strong> ${id}</p>
+                        </div>
+                    `;
+                }
+                
+                booksContainer.innerHTML = html;
+            } catch (error) {
+                showError('Error processing XML data: ' + error.message);
+            }
+        }
+
+        // Display error message
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            const errorDiv = document.getElementById('error');
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = message;
+        }
+
+        // Start fetching data when page loads
+        document.addEventListener('DOMContentLoaded', loadBooks);
+    </script>
+</body>
+</html>
